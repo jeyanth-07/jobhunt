@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>JobHunt Pro — Real Job Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;600;700;800;900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ============================================================
+     LOGIN
+     ============================================================ -->
+<div class="screen active" id="login">
+  <div class="login-wrap">
+    <div class="brand">
+      <div class="brand-mark"><i class="fas fa-rocket"></i></div>
+      <div class="brand-name">JobHunt Pro</div>
+    </div>
+    <h1 class="login-headline">Find Your Real<br>Dream Job 🚀</h1>
+    <p class="login-sub">Live job listings from Adzuna API. Real email applications. Persistent records.</p>
+    <div class="field">
+      <label class="field-label">Your Name</label>
+      <input class="field-input" id="liName" placeholder="e.g. Arjun Kumar" type="text"/>
+      <div class="err" id="errName">Please enter your name</div>
+    </div>
+    <div class="field">
+      <label class="field-label">Your Email Address</label>
+      <input class="field-input" id="liEmail" placeholder="yourname@gmail.com" type="email"/>
+      <div class="err" id="errEmail">Please enter a valid email</div>
+    </div>
+    <div class="field">
+      <label class="field-label">Password</label>
+      <input class="field-input" id="liPass" placeholder="Create a password" type="password"/>
+      <div class="err" id="errPass">Password must be at least 6 characters</div>
+    </div>
+    <button class="btn-main" onclick="doLogin()">
+      <i class="fas fa-arrow-right" style="margin-right:8px"></i>Enter Dashboard
+    </button>
+    <p class="login-note">Your data is saved locally on this device. <span>No server needed.</span></p>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN APP
+     ============================================================ -->
+<div class="screen" id="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="brand-mark" style="width:32px;height:32px;font-size:14px"><i class="fas fa-rocket"></i></div>
+      <div class="brand-name">JobHunt Pro</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Discover</div>
+      <div class="sb-item active" onclick="goPage('dashboard',this)"><i class="fas fa-th-large"></i>Dashboard</div>
+      <div class="sb-item" onclick="goPage('jobs',this)"><i class="fas fa-search"></i>Search Jobs<span class="sb-badge" id="jobCountBadge">—</span></div>
+      <div class="sb-item" onclick="goPage('applications',this)"><i class="fas fa-layer-group"></i>Applications<span class="sb-badge green" id="appCountBadge">0</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">You</div>
+      <div class="sb-item" onclick="goPage('notifications',this)"><i class="fas fa-bell"></i>Notifications<span class="sb-badge red" id="notifBadge">0</span></div>
+      <div class="sb-item" onclick="goPage('profile',this)"><i class="fas fa-user"></i>My Profile</div>
+      <div class="sb-item" onclick="goPage('settings',this)"><i class="fas fa-cog"></i>API Settings</div>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user" onclick="doLogout()">
+        <div class="avatar" id="sbAvatar">?</div>
+        <div>
+          <div class="sb-uname" id="sbName">—</div>
+          <div class="sb-urole">Job Seeker</div>
+        </div>
+        <i class="fas fa-sign-out-alt" style="margin-left:auto;color:var(--text3);font-size:13px"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="ph">
+        <h1 class="ph-title">Good day, <span id="greetSpan" style="color:var(--electric)">—</span> 👋</h1>
+        <p class="ph-sub">Real live job listings. Click Apply to send a real email application.</p>
+      </div>
+      <div id="setupBannerDash"></div>
+      <div class="stats-row">
+        <div class="scard">
+          <div class="scard-icon"><i class="fas fa-briefcase"></i></div>
+          <div class="scard-val" id="st-jobs">—</div>
+          <div class="scard-lbl">Live Jobs Found</div>
+          <div class="scard-note" id="st-jobs-note">Search to load</div>
+        </div>
+        <div class="scard">
+          <div class="scard-icon"><i class="fas fa-paper-plane"></i></div>
+          <div class="scard-val" id="st-applied">0</div>
+          <div class="scard-lbl">Applied</div>
+          <div class="scard-note">Real emails sent</div>
+        </div>
+        <div class="scard">
+          <div class="scard-icon"><i class="fas fa-star"></i></div>
+          <div class="scard-val" id="st-short">0</div>
+          <div class="scard-lbl">Shortlisted</div>
+          <div class="scard-note">Tracked manually</div>
+        </div>
+        <div class="scard">
+          <div class="scard-icon"><i class="fas fa-envelope-open"></i></div>
+          <div class="scard-val" id="st-emails">0</div>
+          <div class="scard-lbl">Emails Sent</div>
+          <div class="scard-note">via EmailJS</div>
+        </div>
+      </div>
+
+      <!-- SEARCH PANEL (Dashboard) -->
+      <div class="search-panel">
+        <div class="sp-title"><i class="fas fa-search"></i> Live Job Search — Powered by Adzuna API</div>
+        <div class="sp-grid">
+          <div class="sp-field">
+            <label>Keywords / Role / Skill</label>
+            <input class="sp-input" id="kw1" placeholder="e.g. React Developer, Python, Data Analyst…"/>
+          </div>
+          <div class="sp-field">
+            <label>Domain / Industry</label>
+            <select class="sp-input" id="dom1">
+              <option value="">All Domains</option>
+              <option value="software engineer">Software Engineering</option>
+              <option value="data scientist">Data Science</option>
+              <option value="frontend developer">Frontend / UI</option>
+              <option value="backend developer">Backend / API</option>
+              <option value="full stack">Full Stack</option>
+              <option value="devops">DevOps / Cloud</option>
+              <option value="machine learning">Machine Learning / AI</option>
+              <option value="product manager">Product Management</option>
+              <option value="designer">UI/UX Design</option>
+              <option value="cybersecurity">Cybersecurity</option>
+              <option value="mobile developer">Mobile Development</option>
+              <option value="qa engineer">QA / Testing</option>
+              <option value="data analyst">Data Analytics</option>
+              <option value="blockchain">Blockchain / Web3</option>
+              <option value="embedded">Embedded / IoT</option>
+              <option value="marketing">Digital Marketing</option>
+              <option value="finance">Finance / Accounts</option>
+              <option value="hr">HR / Recruitment</option>
+              <option value="sales">Sales / Business Dev</option>
+              <option value="content writer">Content Writing</option>
+            </select>
+          </div>
+          <div class="sp-field">
+            <label>Location</label>
+            <input class="sp-input" id="loc1" placeholder="e.g. Bangalore, Chennai, London…"/>
+          </div>
+          <div class="sp-field">
+            <label>Min Salary</label>
+            <input class="sp-input" id="sal1" placeholder="e.g. 500000" type="number"/>
+          </div>
+          <button class="btn-search" onclick="searchJobs('dash')">
+            <i class="fas fa-bolt" style="margin-right:5px"></i>Search
+          </button>
+        </div>
+      </div>
+
+      <div class="section-bar">
+        <div class="section-title">Live Results <span id="dashResultCount" style="color:var(--text3);font-size:13px;font-weight:500"></span></div>
+        <div class="ftabs">
+          <div class="ftab active" onclick="filterCards('all',this,'dashJobsGrid')">All</div>
+          <div class="ftab" onclick="filterCards('full time',this,'dashJobsGrid')">Full-Time</div>
+          <div class="ftab" onclick="filterCards('part time',this,'dashJobsGrid')">Part-Time</div>
+          <div class="ftab" onclick="filterCards('contract',this,'dashJobsGrid')">Contract</div>
+        </div>
+      </div>
+      <div class="jobs-grid" id="dashJobsGrid">
+        <div class="empty"><i class="fas fa-search"></i><p>Enter keywords above and click Search to load real live jobs from Adzuna.</p></div>
+      </div>
+    </div>
+
+    <!-- ── SEARCH JOBS PAGE ── -->
+    <div class="page" id="page-jobs">
+      <div class="ph">
+        <h1 class="ph-title">Browse Jobs</h1>
+        <p class="ph-sub">Search across all domains and skill sets. Powered by Adzuna's live database.</p>
+      </div>
+      <div class="search-panel">
+        <div class="sp-title"><i class="fas fa-filter"></i> Advanced Search</div>
+        <div class="sp-grid">
+          <div class="sp-field">
+            <label>Keywords / Skill / Company</label>
+            <input class="sp-input" id="kw2" placeholder="React, Python, TCS, Data Science…"/>
+          </div>
+          <div class="sp-field">
+            <label>Domain</label>
+            <select class="sp-input" id="dom2">
+              <option value="">All Domains</option>
+              <option value="software engineer">Software Engineering</option>
+              <option value="data scientist">Data Science</option>
+              <option value="frontend developer">Frontend / UI</option>
+              <option value="backend developer">Backend / API</option>
+              <option value="full stack">Full Stack</option>
+              <option value="devops">DevOps / Cloud</option>
+              <option value="machine learning">Machine Learning / AI</option>
+              <option value="product manager">Product Management</option>
+              <option value="designer">UI/UX Design</option>
+              <option value="cybersecurity">Cybersecurity</option>
+              <option value="mobile developer">Mobile Development</option>
+              <option value="qa engineer">QA / Testing</option>
+              <option value="data analyst">Data Analytics</option>
+              <option value="blockchain">Blockchain / Web3</option>
+              <option value="embedded">Embedded / IoT</option>
+              <option value="marketing">Digital Marketing</option>
+              <option value="finance">Finance / Accounts</option>
+              <option value="hr">HR / Recruitment</option>
+              <option value="sales">Sales / Business Dev</option>
+              <option value="content writer">Content Writing</option>
+            </select>
+          </div>
+          <div class="sp-field">
+            <label>Location</label>
+            <input class="sp-input" id="loc2" placeholder="City, Country…"/>
+          </div>
+          <div class="sp-field">
+            <label>Min Salary</label>
+            <input class="sp-input" id="sal2" placeholder="e.g. 800000" type="number"/>
+          </div>
+          <button class="btn-search" onclick="searchJobs('all')">
+            <i class="fas fa-bolt" style="margin-right:5px"></i>Search
+          </button>
+        </div>
+      </div>
+      <div class="section-bar">
+        <div class="section-title">Results <span id="allResultCount" style="color:var(--text3);font-size:13px;font-weight:500"></span></div>
+      </div>
+      <div class="jobs-grid" id="allJobsGrid">
+        <div class="empty"><i class="fas fa-briefcase"></i><p>Use the search above to find live jobs.</p></div>
+      </div>
+    </div>
+
+    <!-- ── APPLICATIONS ── -->
+    <div class="page" id="page-applications">
+      <div class="ph">
+        <h1 class="ph-title">My Applications</h1>
+        <p class="ph-sub">All your real job applications — tracked with full details, timestamps, and status.</p>
+      </div>
+      <div id="appsContent"></div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    <div class="page" id="page-notifications">
+      <div class="ph">
+        <h1 class="ph-title">Notifications</h1>
+        <p class="ph-sub">Real activity log — every application, email sent, and status update you record.</p>
+      </div>
+      <div class="notif-feed" id="notifFeed"></div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="page" id="page-settings">
+      <div class="ph">
+        <h1 class="ph-title">API Settings</h1>
+        <p class="ph-sub">Connect real APIs to enable live job search and real email sending. Free tiers available.</p>
+      </div>
+
+      <!-- STEP BY STEP GUIDE -->
+      <div class="settings-card" style="margin-bottom:20px;grid-column:1/-1">
+        <div class="sc-title"><i class="fas fa-map" style="color:var(--amber)"></i> Setup Guide — 3 Steps to Go Live</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px">
+          <div style="background:var(--ink3);border-radius:10px;padding:16px;border:1px solid var(--border)">
+            <div style="font-size:22px;margin-bottom:8px">1️⃣</div>
+            <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:13px;margin-bottom:6px">Get Adzuna Keys (Free)</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.6">
+              Go to <a href="https://developer.adzuna.com" target="_blank" style="color:var(--electric)">developer.adzuna.com</a> → Register free → Create App → Copy <strong>App ID</strong> and <strong>App Key</strong>.<br/>
+              <span style="color:var(--neon)">Free: 50,000 calls/month</span>
+            </div>
+          </div>
+          <div style="background:var(--ink3);border-radius:10px;padding:16px;border:1px solid var(--border)">
+            <div style="font-size:22px;margin-bottom:8px">2️⃣</div>
+            <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:13px;margin-bottom:6px">Set up EmailJS (Free)</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.6">
+              Go to <a href="https://emailjs.com" target="_blank" style="color:var(--electric)">emailjs.com</a> → Free account → Add Gmail service → Create email template → Copy <strong>Service ID</strong>, <strong>Template ID</strong>, <strong>Public Key</strong>.<br/>
+              <span style="color:var(--neon)">Free: 200 emails/month</span>
+            </div>
+          </div>
+          <div style="background:var(--ink3);border-radius:10px;padding:16px;border:1px solid var(--border)">
+            <div style="font-size:22px;margin-bottom:8px">3️⃣</div>
+            <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:13px;margin-bottom:6px">EmailJS Template Setup</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.6">
+              In EmailJS template, use variables:<br/>
+              <code style="color:var(--neon)">{{to_email}}</code> — company HR<br/>
+              <code style="color:var(--neon)">{{from_name}}</code> — your name<br/>
+              <code style="color:var(--neon)">{{from_email}}</code> — your email<br/>
+              <code style="color:var(--neon)">{{message}}</code> — cover letter<br/>
+              <code style="color:var(--neon)">{{job_title}}</code> — position
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Adzuna Card -->
+        <div class="settings-card">
+          <div class="sc-title"><i class="fas fa-database" style="color:var(--electric)"></i> Adzuna Job API</div>
+          <div class="sc-sub">Provides <strong>real live job listings</strong> from across the world. Free tier gives 50,000 API calls/month. <a class="sc-link" href="https://developer.adzuna.com" target="_blank">Get free keys →</a></div>
+          <div id="adzunaStatus" class="api-status notok"><i class="fas fa-circle"></i> Not configured</div>
+          <div class="mf">
+            <label>Adzuna App ID</label>
+            <input type="text" id="adzunaId" placeholder="e.g. a1b2c3d4"/>
+          </div>
+          <div class="mf">
+            <label>Adzuna App Key</label>
+            <input type="text" id="adzunaKey" placeholder="e.g. abc123xyz789..."/>
+          </div>
+          <div class="mf">
+            <label>Default Country Code</label>
+            <select id="adzunaCountry">
+              <option value="in">India (in)</option>
+              <option value="gb">United Kingdom (gb)</option>
+              <option value="us">United States (us)</option>
+              <option value="au">Australia (au)</option>
+              <option value="ca">Canada (ca)</option>
+              <option value="de">Germany (de)</option>
+              <option value="sg">Singapore (sg)</option>
+            </select>
+          </div>
+          <button class="btn-save" onclick="saveAdzuna()"><i class="fas fa-save" style="margin-right:6px"></i>Save & Test</button>
+          <div class="saved-note" id="adzunaSaved">✓ Saved! Adzuna is now active.</div>
+        </div>
+
+        <!-- EmailJS Card -->
+        <div class="settings-card">
+          <div class="sc-title"><i class="fas fa-envelope" style="color:var(--neon)"></i> EmailJS (Real Emails)</div>
+          <div class="sc-sub">Sends <strong>real emails</strong> from your browser — no backend needed. Applications go to company HR email + a copy to you. <a class="sc-link" href="https://emailjs.com" target="_blank">Get free account →</a></div>
+          <div id="emailjsStatus" class="api-status notok"><i class="fas fa-circle"></i> Not configured</div>
+          <div class="mf">
+            <label>EmailJS Public Key</label>
+            <input type="text" id="ejPublicKey" placeholder="e.g. user_abc123..."/>
+          </div>
+          <div class="mf">
+            <label>Service ID</label>
+            <input type="text" id="ejServiceId" placeholder="e.g. service_abc123"/>
+          </div>
+          <div class="mf">
+            <label>Template ID</label>
+            <input type="text" id="ejTemplateId" placeholder="e.g. template_abc123"/>
+          </div>
+          <button class="btn-save" onclick="saveEmailJS()"><i class="fas fa-save" style="margin-right:6px"></i>Save & Activate</button>
+          <div class="saved-note" id="ejSaved">✓ Saved! EmailJS is now active.</div>
+        </div>
+
+        <!-- Profile Settings -->
+        <div class="settings-card" style="grid-column:1/-1">
+          <div class="sc-title"><i class="fas fa-user" style="color:var(--amber)"></i> Your Profile Details</div>
+          <div class="sc-sub">This information is pre-filled in every application you submit.</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+            <div class="mf"><label>Full Name</label><input type="text" id="profName" placeholder="Your full name"/></div>
+            <div class="mf"><label>Email</label><input type="email" id="profEmail" placeholder="your@email.com"/></div>
+            <div class="mf"><label>Phone</label><input type="tel" id="profPhone" placeholder="+91 9xxxxxxxxx"/></div>
+            <div class="mf"><label>LinkedIn URL</label><input type="url" id="profLinkedin" placeholder="linkedin.com/in/yourprofile"/></div>
+            <div class="mf"><label>GitHub / Portfolio</label><input type="url" id="profGithub" placeholder="github.com/yourprofile"/></div>
+            <div class="mf"><label>Expected Salary</label><input type="text" id="profSal" placeholder="e.g. 12 LPA / £45,000"/></div>
+            <div class="mf"><label>Skills (comma separated)</label><input type="text" id="profSkills" placeholder="React, Python, Node.js, AWS…"/></div>
+            <div class="mf"><label>Experience</label><input type="text" id="profExp" placeholder="e.g. 3 years"/></div>
+            <div class="mf"><label>Notice Period</label>
+              <select id="profNotice">
+                <option>Immediate</option><option>15 Days</option><option selected>30 Days</option>
+                <option>60 Days</option><option>90 Days</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-save" onclick="saveProfile()"><i class="fas fa-save" style="margin-right:6px"></i>Save Profile</button>
+          <div class="saved-note" id="profileSaved">✓ Profile saved!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE PAGE ── -->
+    <div class="page" id="page-profile">
+      <div class="ph">
+        <h1 class="ph-title">My Profile</h1>
+        <p class="ph-sub">Your details used in every application. Edit in Settings.</p>
+      </div>
+      <div class="profile-layout">
+        <div>
+          <div class="profile-card">
+            <div class="pa-wrap">
+              <div class="pa" id="profAvatar">?</div>
+              <div class="pa-name" id="profDispName">—</div>
+              <div class="pa-email" id="profDispEmail">—</div>
+            </div>
+            <div class="pa-stats">
+              <div><div class="pas-val" id="pp-applied">0</div><div class="pas-lbl">Applied</div></div>
+              <div><div class="pas-val" id="pp-short">0</div><div class="pas-lbl">Shortlisted</div></div>
+              <div><div class="pas-val" id="pp-emails">0</div><div class="pas-lbl">Emails</div></div>
+            </div>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+              <div style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Skills</div>
+              <div id="profSkillChips"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="info-card">
+            <div class="ic-title"><i class="fas fa-id-card" style="color:var(--electric)"></i> Contact Info</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="profInfoGrid"></div>
+          </div>
+          <div class="info-card">
+            <div class="ic-title"><i class="fas fa-chart-line" style="color:var(--neon)"></i> Application Summary</div>
+            <div id="profAppSummary"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ============================================================
+     APPLY MODAL
+     ============================================================ -->
+<div class="overlay" id="applyOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Submit Application</div>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="job-summary" id="modalJobSummary"></div>
+
+      <!-- Email method info -->
+      <div id="emailMethodInfo" style="margin-bottom:16px"></div>
+
+      <div class="mf-row">
+        <div class="mf"><label>Company HR Email *</label><input type="email" id="mfCompanyEmail" placeholder="hr@company.com" required/></div>
+        <div class="mf"><label>Full Name *</label><input type="text" id="mfName" placeholder="Your full name"/></div>
+      </div>
+      <div class="mf-row">
+        <div class="mf"><label>Your Email *</label><input type="email" id="mfEmail" placeholder="your@email.com"/></div>
+        <div class="mf"><label>Phone *</label><input type="tel" id="mfPhone" placeholder="+91 9xxxxxxxxx"/></div>
+      </div>
+      <div class="mf-row">
+        <div class="mf"><label>LinkedIn</label><input type="url" id="mfLinkedin" placeholder="linkedin.com/in/you"/></div>
+      </div>
+      <div class="mf-row">
+        <div class="mf"><label>Current Salary</label><input type="text" id="mfCurrent" placeholder="e.g. 8 LPA"/></div>
+        <div class="mf"><label>Expected Salary *</label><input type="text" id="mfExpected" placeholder="e.g. 12 LPA"/></div>
+      </div>
+      <div class="mf-row">
+        <div class="mf"><label>Experience</label><input type="text" id="mfExp" placeholder="e.g. 3 years"/></div>
+        <div class="mf"><label>Notice Period</label>
+          <select id="mfNotice">
+            <option>Immediate</option><option>15 Days</option>
+            <option selected>30 Days</option><option>60 Days</option><option>90 Days</option>
+          </select>
+        </div>
+      </div>
+      <div class="mf"><label>Portfolio / GitHub</label><input type="url" id="mfPortfolio" placeholder="github.com/yourprofile"/></div>
+      <div class="mf">
+        <label>Resume (upload file)</label>
+        <div class="upload-box" id="uploadBox" onclick="pickResume()">
+          <i class="fas fa-cloud-upload-alt" id="uploadIcon"></i>
+          <p id="uploadText">Click to select your resume (PDF/DOC) — filename will be included in email</p>
+        </div>
+        <input type="file" id="resumeInput" accept=".pdf,.doc,.docx" style="display:none" onchange="handleResume(this)"/>
+      </div>
+      <div class="mf"><label>Cover Letter *</label>
+        <textarea id="mfCover" rows="4" placeholder="Dear Hiring Manager, I am excited to apply for this position…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" id="submitBtn" onclick="submitApp()">
+        <i class="fas fa-paper-plane" style="margin-right:6px"></i>Send Application
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JOB DETAIL MODAL
+     ============================================================ -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal" style="width:620px">
+    <div class="modal-head">
+      <div class="modal-title">Job Details</div>
+      <button class="modal-close" onclick="closeDetail()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeDetail()">Close</button>
+      <a id="detailApplyLink" href="#" target="_blank" class="btn-submit" style="text-decoration:none">
+        <i class="fas fa-external-link-alt" style="margin-right:6px"></i>Apply on Company Site
+      </a>
+      <button class="btn-submit" id="detailApplyBtn" onclick="applyFromDetail()">
+        <i class="fas fa-paper-plane" style="margin-right:6px"></i>Apply via Email
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
